@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mectro Support — AI Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #F3F5F7;
+    --panel: #FFFFFF;
+    --ink: #1B2430;
+    --muted: #6B7684;
+    --accent: #2F5D62;
+    --accent-dark: #234749;
+    --accent-soft: #E6EEEC;
+    --stamp: #E8A33D;
+    --stamp-soft: #FBEEDA;
+    --line: #E3E6EA;
+    --danger: #C0503E;
+    --shadow: 0 1px 2px rgba(27,36,48,0.04), 0 8px 24px rgba(27,36,48,0.05);
+  }
+
+  * { box-sizing: border-box; }
+  *:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 480px at 8% -10%, rgba(47,93,98,0.07), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 26px clamp(20px, 5vw, 56px) 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+
+  .mark {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(155deg, var(--accent), var(--accent-dark));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .brand small {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin-top: 2px;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 7px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+    border: 1px solid #d3e2df;
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+  .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #3B8F6B;
+    box-shadow: 0 0 0 0 rgba(59,143,107,0.55);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(59,143,107,0.5); }
+    70% { box-shadow: 0 0 0 7px rgba(59,143,107,0); }
+    100% { box-shadow: 0 0 0 0 rgba(59,143,107,0); }
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px clamp(20px, 5vw, 56px) 64px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 22px;
+  }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---- Chat panel ---- */
+  .chat-panel { display: flex; flex-direction: column; height: 580px; }
+
+  .chat-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scroll-behavior: smooth;
+  }
+
+  .row { display: flex; gap: 9px; align-items: flex-end; animation: rise 0.28s ease both; margin: 6px 0; }
+  .row.customer { justify-content: flex-end; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 10.5px;
+    color: #fff;
+  }
+  .avatar.bot { background: var(--accent); }
+  .avatar.you { background: #A9AFB8; }
+
+  .msg { max-width: 76%; padding: 12px 15px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; }
+  .msg.customer { background: var(--ink); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.agent { background: var(--accent-soft); color: var(--ink); border-bottom-left-radius: 4px; white-space: pre-wrap; }
+
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    opacity: 0.4; animation: bounce 1.1s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  .chat-input {
+    border-top: 1px solid var(--line);
+    padding: 14px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .chat-input input {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .chat-input input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,93,98,0.1); }
+
+  .chat-input button {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0 22px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .chat-input button:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-1px); }
+  .chat-input button:active:not(:disabled) { transform: translateY(0); }
+  .chat-input button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+  .suggestions button {
+    background: none;
+    border: 1px dashed var(--line);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .suggestions button:hover { border-color: var(--accent); color: var(--accent); border-style: solid; }
+
+  /* ---- Pipeline panel ---- */
+  .pipeline-panel { padding: 22px 20px 24px; position: relative; }
+
+  .pipeline-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0 0 4px;
+  }
+  .pipeline-sub { font-size: 12px; color: var(--muted); margin: 0 0 20px; }
+
+  .track { position: relative; padding-left: 4px; }
+  .track::before {
+    content: '';
+    position: absolute;
+    left: 17px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--line);
+  }
+  .track::after {
+    content: '';
+    position: absolute;
+    left: 17px; top: 8px;
+    width: 2px; height: 0%;
+    background: var(--accent);
+    transition: height 0.5s ease;
+  }
+  .track.p0::after { height: 0%; }
+  .track.p1::after { height: 33%; }
+  .track.p2::after { height: 66%; }
+  .track.p3::after { height: 100%; }
+
+  .station {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+    padding: 13px 0;
+    position: relative;
+  }
+
+  .dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: #fff;
+    transition: all 0.3s ease;
+    z-index: 1;
+  }
+  .station.active .dot {
+    border-color: var(--stamp); color: #fff; background: var(--stamp);
+    box-shadow: 0 0 0 4px var(--stamp-soft);
+    animation: spin-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes spin-pulse { 0%,100% { box-shadow: 0 0 0 4px var(--stamp-soft); } 50% { box-shadow: 0 0 0 7px var(--stamp-soft); } }
+  .station.done .dot { border-color: var(--accent); color: #fff; background: var(--accent); }
+
+  .station-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+  .station-detail {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    min-height: 15px;
+    transition: color 0.2s ease;
+  }
+  .station.done .station-detail { color: var(--accent-dark); }
+  .station.active .station-detail { color: #B5791E; }
+
+  .ticket-stamp {
+    margin-top: 18px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .ticket-stamp.show { opacity: 1; transform: translateY(0); }
+  .ticket-stamp .row2 { display: flex; justify-content: space-between; padding: 3px 0; }
+  .ticket-stamp .row2 b { color: var(--ink); font-weight: 500; }
+
+  footer {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #D6DADF; border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div class="mark">M</div>
+    <div class="brand">Mectro Support Desk
+      <small>3-agent LangChain pipeline · MySQL-backed · no RAG, no vector DB</small>
+    </div>
+  </div>
+  <div class="status-pill"><span class="pulse-dot"></span> Agents online</div>
+</header>
+
+<main>
+  <section class="panel chat-panel">
+    <div class="chat-log" id="chatLog">
+      <div class="row">
+        <div class="avatar bot">M</div>
+        <div class="msg agent">Hi, I'm the Mectro support assistant. Ask me about an order, refund, cancellation, payment, shipping, or return — I'll route it through our agent pipeline and pull the answer from our policy database.</div>
+      </div>
+    </div>
+    <div class="suggestions">
+      <button onclick="fillAndSend('I would like to know your refund policy.')">Refund policy</button>
+      <button onclick="fillAndSend('I want to cancel my order.')">Cancel order</button>
+      <button onclick="fillAndSend('My payment got deducted twice.')">Payment issue</button>
+      <button onclick="fillAndSend('When will my order be delivered?')">Order status</button>
+    </div>
+    <div class="chat-input">
+      <input id="queryInput" type="text" placeholder="Type a support question…" onkeydown="if(event.key==='Enter') send()" />
+      <button id="sendBtn" onclick="send()">Send</button>
+    </div>
+  </section>
+
+  <section class="panel pipeline-panel">
+    <p class="pipeline-title">Agent pipeline</p>
+    <p class="pipeline-sub">Live trace of the last message</p>
+
+    <div class="track p0" id="track">
+      <div class="station" id="station-1">
+        <div class="dot">1</div>
+        <div>
+          <div class="station-name">Intent Detection</div>
+          <div class="station-detail" id="detail-1">Waiting for a query…</div>
+        </div>
+      </div>
+      <div class="station" id="station-2">
+        <div class="dot">2</div>
+        <div>
+          <div class="station-name">MySQL Database Agent</div>
+          <div class="station-detail" id="detail-2">—</div>
+        </div>
+      </div>
+      <div class="station" id="station-3">
+        <div class="dot">3</div>
+        <div>
+          <div class="station-name">Response Generator</div>
+          <div class="station-detail" id="detail-3">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-stamp" id="ticketStamp">
+      <div class="row2"><span>intent</span><b id="tIntent">—</b></div>
+      <div class="row2"><span>confidence</span><b id="tConfidence">—</b></div>
+      <div class="row2"><span>db_match</span><b id="tDbMatch">—</b></div>
+      <div class="row2"><span>resolved</span><b id="tResolved">—</b></div>
+    </div>
+  </section>
+</main>
+
+<footer>Mectro AI Customer Support · Intent Detection → MySQL Database → Response Generator</footer>
+
+<script>
+  const chatLog = document.getElementById('chatLog');
+  const input = document.getElementById('queryInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const track = document.getElementById('track');
+
+  function fillAndSend(text) {
+    input.value = text;
+    send();
+  }
+
+  function addMessage(text, who) {
+    const row = document.createElement('div');
+    row.className = 'row' + (who === 'customer' ? ' customer' : '');
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar ' + (who === 'customer' ? 'you' : 'bot');
+    avatar.textContent = who === 'customer' ? 'U' : 'M';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg ' + (who === 'customer' ? 'customer' : 'agent');
+    if (text === '__typing__') {
+      bubble.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+    } else {
+      bubble.textContent = text;
+    }
+
+    if (who === 'customer') { row.appendChild(bubble); row.appendChild(avatar); }
+    else { row.appendChild(avatar); row.appendChild(bubble); }
+
+    chatLog.appendChild(row);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return row;
+  }
+
+  function resetPipeline() {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById('station-' + i).classList.remove('active', 'done');
+    }
+    document.getElementById('detail-1').textContent = 'Reading the query…';
+    document.getElementById('detail-2').textContent = '—';
+    document.getElementById('detail-3').textContent = '—';
+    document.getElementById('ticketStamp').classList.remove('show');
+    track.className = 'track p0';
+    document.getElementById('station-1').classList.add('active');
+  }
+
+  function setStation(n, state, detail) {
+    const st = document.getElementById('station-' + n);
+    st.classList.remove('active', 'done');
+    st.classList.add(state);
+    if (detail !== undefined) document.getElementById('detail-' + n).textContent = detail;
+    if (state === 'done') track.className = 'track p' + n;
+  }
+
+  async function send() {
+    const query = input.value.trim();
+    if (!query) return;
+
+    addMessage(query, 'customer');
+    input.value = '';
+    sendBtn.disabled = true;
+    const pendingRow = addMessage('__typing__', 'bot');
+    resetPipeline();
+
+    try {
+      setTimeout(() => setStation(1, 'active', 'Classifying into a policy category…'), 150);
+
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Something went wrong.');
+      }
+
+      const data = await res.json();
+
+      setStation(1, 'done', data.intent + ' (' + Math.round(data.confidence * 100) + '% confidence)');
+      setStation(2, 'active', 'Querying faq table…');
+      await new Promise(r => setTimeout(r, 300));
+      setStation(2, 'done', data.db_found ? 'Match found' : 'No exact match');
+      setStation(3, 'active', 'Drafting the reply…');
+      await new Promise(r => setTimeout(r, 300));
+      setStation(3, 'done', 'Response ready');
+
+      document.getElementById('tIntent').textContent = data.intent;
+      document.getElementById('tConfidence').textContent = Math.round(data.confidence * 100) + '%';
+      document.getElementById('tDbMatch').textContent = data.db_found ? 'yes' : 'no';
+      document.getElementById('tResolved').textContent = new Date().toLocaleTimeString();
+      document.getElementById('ticketStamp').classList.add('show');
+
+      pendingRow.remove();
+      addMessage(data.final_response, 'bot');
+    } catch (e) {
+      pendingRow.remove();
+      addMessage('Sorry — the pipeline hit an error: ' + e.message, 'bot');
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+</script>
+
+</body>
+</html>
